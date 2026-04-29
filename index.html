@@ -98,7 +98,7 @@
     function showBookmarklet(result) {
         var title = ($('#title').value || '').trim() || 'Bookmarklet';
         var uri = result.url;
-        var href = "javascript:(function(){let uri='" + uri + "';let el=document.createElement('script');el.src=uri;document.body.appendChild(el);})()";
+        var href = "javascript:(function(){var p=window.trustedTypes?trustedTypes.createPolicy('bm',{createScript:function(s){return s}}):null;fetch('" + uri + "').then(function(r){return r.text()}).then(function(c){eval(p?p.createScript(c):c)})})()";
         var row = $('#bookmarklet-row');
         row.innerHTML = '';
         var a = document.createElement('a');
