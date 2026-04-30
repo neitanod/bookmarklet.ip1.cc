@@ -97,15 +97,24 @@
 
     function showBookmarklet(result) {
         var title = ($('#title').value || '').trim() || 'Bookmarklet';
+        var code = $('#text').value;
         var uri = result.url;
-        var href = "javascript:(function(){var p=window.trustedTypes?trustedTypes.createPolicy('bm',{createScript:function(s){return s}}):null;fetch('" + uri + "').then(function(r){return r.text()}).then(function(c){eval(p?p.createScript(c):c)})})()";
         var row = $('#bookmarklet-row');
         row.innerHTML = '';
-        var a = document.createElement('a');
-        a.href = href;
-        a.id = 'bookmarklet';
-        a.textContent = title;
-        row.appendChild(a);
+
+        var inlineHref = "javascript:" + encodeURIComponent("(function(){" + code + "})()");
+        var a1 = document.createElement('a');
+        a1.href = inlineHref;
+        a1.className = 'bookmarklet-link';
+        a1.textContent = title;
+        row.appendChild(a1);
+
+        var loaderHref = "javascript:" + encodeURIComponent("(function(){var p=window.trustedTypes?trustedTypes.createPolicy('bm',{createScript:function(s){return s}}):null;fetch('" + uri + "').then(function(r){return r.text()}).then(function(c){eval(p?p.createScript(c):c)})})()");
+        var a2 = document.createElement('a');
+        a2.href = loaderHref;
+        a2.className = 'bookmarklet-link loader';
+        a2.textContent = title + ' (loader)';
+        row.appendChild(a2);
     }
 
     function save() {
@@ -159,9 +168,9 @@
         #bookmarklet-row:empty {
             display: none;
         }
-        #bookmarklet {
+        .bookmarklet-link {
             display: inline-block;
-            margin: 8px 0;
+            margin: 8px 8px 8px 0;
             padding: 6px 14px;
             background: #8b7355;
             color: white;
@@ -170,8 +179,14 @@
             text-decoration: none;
             border-radius: 4px;
         }
-        #bookmarklet:hover {
+        .bookmarklet-link:hover {
             background: #6d5a45;
+        }
+        .bookmarklet-link.loader {
+            background: #5a7355;
+        }
+        .bookmarklet-link.loader:hover {
+            background: #456045;
         }
         #text {
             width: 100%;
